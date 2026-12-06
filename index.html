@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sulong Tutorial Hub — Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ===================================================================
+       AUTHENTICATION SHELL
+       =================================================================== -->
+  <main id="auth-shell" class="auth-shell">
+    <aside class="brand-panel">
+      <div>
+        <div class="brand-logo-lockup">
+          <img src="logo.png" alt="Sulong Tutorial Hub Logo" class="auth-brand-logo" />
+        </div>
+        <h1 class="brand-title">Sulong Tutorial Hub</h1>
+        <p class="brand-desc">
+          Tutorial management and student enrollment portal. Accounts created or signed in here persist in browser storage.
+        </p>
+
+        <ul class="feature-list">
+          <li><strong>Account Registration:</strong> Create a new Administrator, Tutor, or Customer account with 6-digit email verification.</li>
+          <li><strong>Sign In &amp; 2FA:</strong> Authenticate with stored credentials and a 6-digit two-factor code.</li>
+          <li><strong>Password Reset:</strong> Recover access using a generated 6-digit reset code.</li>
+          <li><strong>Role Landing Pages:</strong> Opens the Admin Dashboard for Administrators or the Customer Landing Page for Customers.</li>
+        </ul>
+      </div>
+
+      <div class="info-box">
+        <div class="info-box-title">Workspace Persistence</div>
+        <p>
+          All created accounts, tutorial batches, customer programs, and enrollment requests are saved locally in your browser.
+        </p>
+      </div>
+    </aside>
+
+    <section class="auth-card" aria-live="polite">
+      <div class="auth-top-bar">
+        <button type="button" id="back-to-customer-btn" class="link-btn" onclick="openGuestCustomerLanding()">
+          ← Back to Customer Landing Page
+        </button>
+      </div>
+
+      <div id="auth-tab-bar" class="auth-tabs" role="tablist" aria-label="Account access tabs">
+        <button
+          type="button"
+          id="tab-login"
+          class="auth-tab active"
+          role="tab"
+          aria-selected="true"
+          onclick="showView('view-login')"
+        >
+          Log In
+        </button>
+        <button
+          type="button"
+          id="tab-signup"
+          class="auth-tab"
+          role="tab"
+          aria-selected="false"
+          onclick="showView('view-signup')"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <!-- 1. LOG IN VIEW -->
+      <div id="view-login">
+        <div class="view-step">Step 1 of 2 • Sign In</div>
+        <h2 class="view-title">Log In</h2>
+        <p class="view-subtitle">Enter your registered email and password to continue to 2FA.</p>
+
+        <div id="login-alert" class="alert-box hidden"></div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="login-email">Email Address</label>
+            <input
+              id="login-email"
+              class="form-input"
+              type="email"
+              placeholder="Enter email address"
+              autocomplete="email"
+            />
+            <div id="login-email-error" class="field-error hidden"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="login-password">Password</label>
+            <div class="password-wrap">
+              <input
+                id="login-password"
+                class="form-input"
+                type="password"
+                placeholder="Enter password"
+                autocomplete="current-password"
+              />
+              <button
+                type="button"
+                class="toggle-pass-btn"
+                onclick="togglePasswordVisibility('login-password', this)"
+              >
+                Show
+              </button>
+            </div>
+            <div id="login-password-error" class="field-error hidden"></div>
+          </div>
+
+          <div class="form-row">
+            <label class="checkbox-label">
+              <input id="login-remember" type="checkbox" />
+              <span>Remember email</span>
+            </label>
+            <button type="button" class="link-btn" onclick="openForgotPassword()">
+              Forgot password?
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Continue to 2FA</button>
+        </form>
+
+        <div class="auth-footer">
+          Need an account?
+          <button type="button" class="link-btn" onclick="showView('view-signup')">Create Account</button>
+        </div>
+      </div>
+
+      <!-- 2. CREATE ACCOUNT VIEW -->
+      <div id="view-signup" class="hidden">
+        <div class="view-step">New Account • Email Verification</div>
+        <h2 class="view-title">Create Account</h2>
+        <p class="view-subtitle">Register an account and verify your email with a 6-digit code.</p>
+
+        <div id="signup-alert" class="alert-box hidden"></div>
+
+        <form id="signup-form" onsubmit="handleSignup(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="signup-name">Full Name</label>
+            <input
+              id="signup-name"
+              class="form-input"
+              type="text"
+              placeholder="Full name"
+              autocomplete="name"
+            />
+            <div id="signup-name-error" class="field-error hidden"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-role">Account Role</label>
+            <select id="signup-role" class="form-select">
+              <option value="">Select role</option>
+              <option value="Administrator">Administrator</option>
+              <option value="Tutor">Tutor</option>
+              <option value="Customer">Customer</option>
+            </select>
+            <div id="signup-role-error" class="field-error hidden"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-email">Email Address</label>
+            <input
+              id="signup-email"
+              class="form-input"
+              type="email"
+              placeholder="name@domain.com"
+              autocomplete="email"
+            />
+            <div id="signup-email-error" class="field-error hidden"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-password">Password</label>
+            <div class="password-wrap">
+              <input
+                id="signup-password"
+                class="form-input"
+                type="password"
+                placeholder="At least 6 characters"
+                autocomplete="new-password"
+              />
+              <button
+                type="button"
+                class="toggle-pass-btn"
+                onclick="togglePasswordVisibility('signup-password', this)"
+              >
+                Show
+              </button>
+            </div>
+            <div id="signup-password-error" class="field-error hidden"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="signup-confirm">Confirm Password</label>
+            <input
+              id="signup-confirm"
+              class="form-input"
+              type="password"
+              placeholder="Re-enter password"
+              autocomplete="new-password"
+            />
+            <div id="signup-confirm-error" class="field-error hidden"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Create Account &amp; Send Code</button>
+        </form>
+
+        <div class="auth-footer">
+          Already registered?
+          <button type="button" class="link-btn" onclick="showView('view-login')">Log In</button>
+        </div>
+      </div>
+
+      <!-- 3. SIGN UP VERIFICATION VIEW -->
+      <div id="view-verify-signup" class="hidden">
+        <div class="view-step">Verify Email</div>
+        <h2 class="view-title">Verify Your Email</h2>
+        <p class="view-subtitle">
+          Enter the 6-digit code sent to <strong id="verify-signup-email">your email</strong>.
+        </p>
+
+        <div id="verify-signup-alert" class="alert-box hidden"></div>
+
+        <div class="code-banner">
+          <span>Verification Code:</span>
+          <span id="demo-signup-code" class="code-pill">000000</span>
+          <button type="button" class="btn btn-gold btn-sm" onclick="autofillCode('signup')">
+            Use Code
+          </button>
+        </div>
+
+        <form id="verify-signup-form" onsubmit="handleVerifySignup(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="signup-code-input">6-Digit Verification Code</label>
+            <input
+              id="signup-code-input"
+              class="form-input code-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="••••••"
+            />
+            <div id="signup-code-error" class="field-error hidden"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Verify &amp; Activate</button>
+        </form>
+
+        <div class="meta-row">
+          <span id="signup-timer-text">Expires in 02:00</span>
+          <button type="button" class="link-btn" onclick="resendCode('signup')">Resend code</button>
+        </div>
+
+        <div class="auth-footer">
+          <button type="button" class="link-btn" onclick="showView('view-signup')">Back to Create Account</button>
+        </div>
+      </div>
+
+      <!-- 4. FORGOT PASSWORD VIEW -->
+      <div id="view-forgot" class="hidden">
+        <div class="view-step">Password Recovery</div>
+        <h2 class="view-title">Forgot Password</h2>
+        <p class="view-subtitle">
+          Request a 6-digit reset code for your account and set a new password.
+        </p>
+
+        <div id="forgot-alert" class="alert-box hidden"></div>
+
+        <form id="forgot-request-form" onsubmit="handleForgotRequest(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="forgot-email">Registered Email Address</label>
+            <input
+              id="forgot-email"
+              class="form-input"
+              type="email"
+              placeholder="Enter registered email"
+            />
+            <div id="forgot-email-error" class="field-error hidden"></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Send Reset Code</button>
+        </form>
+
+        <div id="forgot-reset-section" class="hidden">
+          <div class="code-banner">
+            <span>Reset Code:</span>
+            <span id="demo-reset-code" class="code-pill">000000</span>
+            <button type="button" class="btn btn-gold btn-sm" onclick="autofillCode('reset')">
+              Use Code
+            </button>
+          </div>
+
+          <form id="forgot-reset-form" onsubmit="handlePasswordReset(event)" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reset-code-input">6-Digit Reset Code</label>
+              <input
+                id="reset-code-input"
+                class="form-input code-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="••••••"
+              />
+              <div id="reset-code-error" class="field-error hidden"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="new-password-input">New Password</label>
+              <input
+                id="new-password-input"
+                class="form-input"
+                type="password"
+                placeholder="At least 6 characters"
+              />
+              <div id="new-password-error" class="field-error hidden"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="confirm-new-password-input">Confirm New Password</label>
+              <input
+                id="confirm-new-password-input"
+                class="form-input"
+                type="password"
+                placeholder="Re-enter new password"
+              />
+              <div id="confirm-new-password-error" class="field-error hidden"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Update Password</button>
+          </form>
+        </div>
+
+        <div class="auth-footer">
+          <button type="button" class="link-btn" onclick="showView('view-login')">Back to Log In</button>
+        </div>
+      </div>
+
+      <!-- 5. 2FA VERIFICATION VIEW -->
+      <div id="view-2fa" class="hidden">
+        <div class="view-step">Step 2 of 2 • Two-Factor Authentication</div>
+        <h2 class="view-title">2FA Verification</h2>
+        <p class="view-subtitle">
+          Enter the 6-digit code for <strong id="tfa-user-email">your account</strong>.
+        </p>
+
+        <div id="tfa-alert" class="alert-box hidden"></div>
+
+        <div class="code-banner">
+          <span>2FA Code:</span>
+          <span id="demo-2fa-code" class="code-pill">000000</span>
+          <button type="button" class="btn btn-gold btn-sm" onclick="autofillCode('2fa')">
+            Use Code
+          </button>
+        </div>
+
+        <form id="tfa-form" onsubmit="handleVerify2FA(event)" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="tfa-code-input">6-Digit 2FA Code</label>
+            <input
+              id="tfa-code-input"
+              class="form-input code-input"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              placeholder="••••••"
+            />
+            <div id="tfa-code-error" class="field-error hidden"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Complete Sign In</button>
+        </form>
+
+        <div class="meta-row">
+          <span id="tfa-timer-text">Expires in 02:00</span>
+          <button type="button" class="link-btn" onclick="resendCode('2fa')">Resend code</button>
+        </div>
+
+        <div class="auth-footer">
+          <button type="button" class="link-btn" onclick="cancelToLogin()">Cancel and return to Log In</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================
+       AUTHENTICATED PORTAL SHELL
+       =================================================================== -->
+  <div id="portal-shell" class="portal-shell hidden">
+    <header class="portal-topbar">
+      <div class="portal-brand">
+        <img src="logo.png" alt="Sulong Tutorial Hub Logo" class="portal-brand-logo" />
+        <div>
+          <div class="portal-brand-name">Sulong Tutorial Hub</div>
+          <div id="portal-mode-badge" class="portal-mode-sub">Workspace</div>
+        </div>
+      </div>
+
+      <div id="portal-role-switcher" class="portal-switch-group" role="group" aria-label="Portal view switcher">
+        <button type="button" id="switch-admin-btn" class="portal-switch-btn" onclick="switchPortalRole('Administrator')">
+          Admin Dashboard
+        </button>
+        <button type="button" id="switch-customer-btn" class="portal-switch-btn" onclick="switchPortalRole('Customer')">
+          Customer Page
+        </button>
+      </div>
+
+      <div id="portal-auth-actions" class="portal-user-meta hidden">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openAuthModal('view-login')">Log In</button>
+        <button type="button" class="btn btn-gold btn-sm" onclick="openAuthModal('view-signup')">Create Account</button>
+      </div>
+
+      <div id="portal-user-meta" class="portal-user-meta">
+        <div class="portal-user-text">
+          <strong id="topbar-user-name">User</strong>
+          <span id="topbar-user-role">Role</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="handleLogout()">Log Out</button>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         ADMIN LANDING DASHBOARD
+         ================================================================= -->
+    <section id="admin-landing" class="portal-content hidden">
+      <div class="hero-banner admin-hero">
+        <div>
+          <div class="eyebrow-tag">Administrator Landing Dashboard</div>
+          <h1 class="hero-title">Welcome, <span id="admin-welcome-name">Administrator</span></h1>
+          <p class="hero-subtitle">
+            Create tutorial batches, publish programs for the customer page, update session statuses, and review enrollment requests.
+          </p>
+        </div>
+      </div>
+
+      <div id="admin-toast" class="alert-box hidden"></div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Enrolled Students</span>
+          <strong id="kpi-students" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Registered Accounts</span>
+          <strong id="kpi-accounts" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Tutorial Batches</span>
+          <strong id="kpi-sessions" class="kpi-value">0</strong>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Enrollment Requests</span>
+          <strong id="kpi-requests" class="kpi-value">0</strong>
+        </article>
+      </div>
+
+      <div class="admin-grid">
+        <div class="admin-stack">
+          <!-- Batch Creation & Management -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Tutorial Batches &amp; Schedules</h2>
+                <p>Add new tutorial batches and toggle their status.</p>
+              </div>
+            </div>
+
+            <form id="add-batch-form" class="inline-form-grid" onsubmit="handleAddBatch(event)" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="batch-name-input">Batch / Subject</label>
+                <input id="batch-name-input" class="form-input" type="text" placeholder="e.g., Algebra Review" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="batch-tutor-input">Assigned Tutor</label>
+                <input id="batch-tutor-input" class="form-input" type="text" placeholder="Tutor name" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="batch-schedule-input">Schedule</label>
+                <input id="batch-schedule-input" class="form-input" type="text" placeholder="e.g., Sat 1:00 PM" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="batch-status-select">Status</label>
+                <select id="batch-status-select" class="form-select">
+                  <option value="Active">Active</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+              <div class="form-group form-submit-col">
+                <button type="submit" class="btn btn-primary btn-sm">Add Batch</button>
+              </div>
+            </form>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Batch / Subject</th>
+                    <th>Tutor</th>
+                    <th>Schedule</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-sessions-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Customer Enrollment Requests -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Customer Enrollment Requests</h2>
+                <p>Approve or decline incoming requests submitted from the Customer Landing Page.</p>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Programs</th>
+                    <th>Monthly Total</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-requests-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <aside class="admin-stack">
+          <!-- Publish Program to Customer Landing -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2>Publish Customer Program</h2>
+                <p>Programs added here appear directly on the Customer Landing Page.</p>
+              </div>
+            </div>
+
+            <form id="add-program-form" onsubmit="handleAddProgram(event)" novalidate>
+              <div class="form-group">
+                <label class="form-label" for="program-level-input">Level / Track</label>
+                <input id="program-level-input" class="form-input" type="text" placeholder="e.g., Grade 7 - 10" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="program-title-input">Program Title</label>
+                <input id="program-title-input" class="form-input" type="text" placeholder="e.g., Foundation Math" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="program-price-input">Monthly Fee (PHP)</label>
+                <input id="program-price-input" class="form-input" type="number" min="1" step="1" placeholder="1500" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="program-desc-input">Description</label>
+                <input id="program-desc-input" class="form-input" type="text" placeholder="Short description of coverage" />
+              </div>
+              <button type="submit" class="btn btn-gold">Publish to Customer Page</button>
+            </form>
+          </div>
+
+          <div class="panel-card profile-summary compact-summary">
+            <p><strong>Signed-in Administrator:</strong> <span id="admin-info-name">-</span></p>
+            <p><strong>Email:</strong> <span id="admin-info-email">-</span></p>
+            <p><strong>Session Status:</strong> 2FA Verified</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         CUSTOMER LANDING PAGE
+         ================================================================= -->
+    <section id="customer-landing" class="portal-content hidden">
+      <div class="hero-banner customer-hero">
+        <div>
+          <div class="eyebrow-tag">Customer Landing Page • Student &amp; Parent Portal</div>
+          <h1 class="hero-title">Welcome, <span id="customer-welcome-name">Customer</span></h1>
+          <p class="hero-subtitle">
+            Explore tutorial programs, check active class schedules, compute monthly tuition, and submit enrollment requests.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="#customer-programs" class="btn btn-gold btn-sm">Browse Programs</a>
+          <a href="#customer-schedules" class="btn btn-outline btn-sm">Class Schedules</a>
+        </div>
+      </div>
+
+      <div id="customer-toast" class="alert-box hidden"></div>
+
+      <div id="customer-programs" class="customer-main-grid">
+        <div>
+          <div class="customer-toolbar">
+            <div class="section-heading">
+              <h2>Available Tutorial Programs</h2>
+              <p>Select one or more programs to build your monthly enrollment request.</p>
+            </div>
+            <div class="customer-filter-controls">
+              <input
+                id="customer-program-search"
+                class="form-input customer-search-input"
+                type="search"
+                placeholder="Search subject or level..."
+                oninput="renderCustomerLanding()"
+              />
+              <select
+                id="customer-program-filter"
+                class="form-select customer-filter-select"
+                onchange="renderCustomerLanding()"
+              >
+                <option value="ALL">All Levels</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="programs-grid" id="customer-programs-list"></div>
+
+          <div id="customer-schedules" class="panel-card customer-schedules-card">
+            <div class="panel-header">
+              <div>
+                <h2>Tutorial Batches &amp; Schedules</h2>
+                <p>Live schedule overview managed by the tutorial hub.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Batch / Subject</th>
+                    <th>Tutor</th>
+                    <th>Schedule</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="customer-batches-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel-card booking-card">
+          <div class="panel-header">
+            <div>
+              <h2>Enrollment Request</h2>
+              <p>Selected programs and submitted request status.</p>
+            </div>
+          </div>
+
+          <div id="selected-programs-list" class="selected-list"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="customer-student-name">Student Name</label>
+            <input id="customer-student-name" class="form-input" type="text" placeholder="Student full name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="customer-grade-level">Grade Level &amp; School</label>
+            <input id="customer-grade-level" class="form-input" type="text" placeholder="e.g., Grade 6 • NU Baliwag" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="customer-contact-input">Parent Contact &amp; Address</label>
+            <input id="customer-contact-input" class="form-input" type="text" placeholder="09xx-xxx-xxxx • Baliwag, Bulacan" />
+          </div>
+
+          <div class="booking-total-row">
+            <span>Package Total</span>
+            <strong id="selected-total-price">₱0</strong>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="confirmCustomerBooking()">
+            Submit Enrollment Request
+          </button>
+
+          <div class="submitted-requests-box">
+            <h3>My Submitted Requests</h3>
+            <div id="customer-submitted-requests" class="submitted-requests-list"></div>
+          </div>
+
+          <div class="profile-summary compact-summary">
+            <p><strong>Account Name:</strong> <span id="customer-info-name">-</span></p>
+            <p><strong>Email:</strong> <span id="customer-info-email">-</span></p>
+            <p><strong>Role:</strong> <span id="customer-info-role">-</span></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
